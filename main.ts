@@ -12,10 +12,15 @@
 // below the Dec 6 low. Arithmetic: 56.49 − (56.49 − 53.02) × 0.47
 // = 56.49 − 3.47 × 0.47 = 56.49 − 1.6309 = 54.8591, which rounds to
 // $54.86 — a level between the two recent lows, not a round-number guess.
+//
+// Output: the program writes ONLY to the output directory (default
+// "/output", overridable via OUTPUT_DIR or MAKEFUN_OUTPUT_DIR) and
+// never writes anywhere else — in particular it never touches the
+// repository directory, so it runs cleanly in a read-only sandbox.
 // No network access, stdlib only.
 
 import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { join } from "node:path";
 
 const DEC_6_LOW = 56.49;
 const DEC_5_LOW = 53.02;
@@ -39,10 +44,9 @@ if (entry.includes("\n") || entry.trim().length === 0) {
   throw new Error("entry must be a single non-blank line");
 }
 
-// The grader writes to /output/entry.txt; also keep a local copy for checks.
-const scriptDir = dirname(new URL(import.meta.url).pathname);
-const outDir = process.env.OUTPUT_DIR ?? "/output";
+// Single write destination: the output directory only.
+// OUTPUT_DIR takes precedence; MAKEFUN_OUTPUT_DIR is the kit's alias.
+const outDir = process.env.OUTPUT_DIR ?? process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "entry.txt"), entry, "utf8");
-mkdirSync(join(scriptDir, "out"), { recursive: true });
-writeFileSync(join(scriptDir, "out", "entry.txt"), entry, "utf8");
+console.log(`wrote ${chars} chars to ${join(outDir, "entry.txt")}`);
